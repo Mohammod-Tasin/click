@@ -1202,6 +1202,30 @@ def test_missing_envvar_sequence(runner, envvar, expected):
     assert f"Error: Missing option {expected}." in result.output
 
 
+@pytest.mark.parametrize("envvar", [None, [], ""])
+@pytest.mark.parametrize(
+    ("args", "expected"),
+    [
+        ([], "Error: Missing option '--units' (env var: 'WEATHER_UNITS')."),
+        (
+            ["--units", "x"],
+            "Error: Invalid value for '--units' (env var: 'WEATHER_UNITS'):",
+        ),
+    ],
+)
+def test_error_hint_auto_envvar(runner, envvar, args, expected):
+    """The error hint names the variable from ``auto_envvar_prefix`` that
+    the help page shows.
+    """
+    option = click.Option(
+        ["--units"], type=int, envvar=envvar, show_envvar=True, required=True
+    )
+    cli = click.Command("cli", params=[option])
+    result = runner.invoke(cli, args, auto_envvar_prefix="WEATHER")
+    assert result.exit_code == 2
+    assert expected in result.output
+
+
 def test_case_insensitive_choice(runner):
     @click.command()
     @click.option("--foo", type=click.Choice(["Orange", "Apple"], case_sensitive=False))

@@ -22,6 +22,9 @@ Unreleased
 - With `echo_stdin=True`, {class}`CliRunner` echoes the `\x04` and `\x1a`
   `<stdin>` bytes to `<stdout>` as `^D` and `^Z`, and no longer passes them to
   the command. {pr}`3878`
+- With `show_envvar=True`, the error message for a missing or invalid option
+  names the environment variable from `auto_envvar_prefix`, as the help page
+  does. {issue}`3914`
 
 ## Version 8.5.1
 
